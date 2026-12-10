@@ -1,0 +1,29 @@
+[package]
+name = "SM6225 6.18.67 Kernel + OrangeFox 14.1"
+version = "1.0.0"
+maintainer = "Sanket Rohilla"
+devices = ["tapas", "topaz"]
+ab_slots = true
+description = "Synchronized 6.18.67 kernel and OrangeFox 14.1 recovery update preventing 5.15/6.18 touch mismatch."
+
+[compatibility]
+kernel_series = "6.18"
+min_kernel_series = "6.18"
+recovery_shares_boot_kernel = true
+requires_vbmeta_disabled = true
+
+[[steps]]
+action = "adb_recovery_install"
+label = "Install Universal AnyKernel3 6.18.67"
+file = "AnyKernel3-6.18.67-tapas-topaz-BakaSU-FullLTO.zip"
+provides_kernel_series = "6.18"
+
+[[steps]]
+action = "adb_recovery_install"
+label = "Install OrangeFox 14.1 (6.18 NEON)"
+file = "OrangeFox-R12.0_unified-Unofficial-tapas.zip"
+
+[[steps]]
+action = "reboot"
+label = "Reboot to Recovery"
+target = "recovery"

@@ -1,0 +1,24 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/droidforge-core",
+    "crates/droidforge-cli",
+    "crates/droidforge-gui",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["Sanket Rohilla"]
+
+[workspace.dependencies]
+anyhow = "1.0"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+clap = { version = "4.5", features = ["derive"] }
+eframe = { version = "0.29", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+serde = { version = "1.0", features = ["derive"] }
+sha2 = "0.10"
+thiserror = "2.0"
+toml = "0.8"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
