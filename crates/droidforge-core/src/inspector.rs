@@ -84,30 +84,25 @@ pub fn inspect_image(path: &Path) -> Result<ImageReport, InspectError> {
 
     let kind = if &hdr[0..8] == b"ANDROID!" {
         let kernel_size = read_u32_le(&hdr, 8);
-        let ramdisk_size = read_u32_le(&hdr, 16);
-        let second_or_page = read_u32_le(&hdr, 36);
         let header_version = read_u32_le(&hdr, 40);
-        let os_version_raw = read_u32_le(&hdr, 44);
-        // Boot image v3/v4 stores header_version at offset 40 and os_version at 12,
-        // while v0-v2 stores page_size at offset 36 and header_version at 40.
-        let (hdr_ver, page_size, os_raw, k_sz, rd_sz) = if header_version >= 3 && header_version <= 4 {
+        // Boot image v3/v4 stores ramdisk_size at offset 12, os_version at 16, and fixed 4096 page size;
+        // v0-v2 stores ramdisk_size at offset 16, page_size at 36, and os_version at 44.
+        let (hdr_ver, page_size, os_raw, k_sz, rd_sz) = if (3..=4).contains(&header_version) {
             (
                 header_version,
                 4096,
-                read_u32_le(&hdr, 12),
+                read_u32_le(&hdr, 16),
                 kernel_size,
-                ramdisk_size,
-            )
-        } else if read_u32_le(&hdr, 16) == 4096 && (read_u32_le(&hdr, 40) == 3 || read_u32_le(&hdr, 40) == 4) {
-            (
-                read_u32_le(&hdr, 40),
-                4096,
                 read_u32_le(&hdr, 12),
+            )
+        } else {
+            (
+                header_version,
+                read_u32_le(&hdr, 36),
+                read_u32_le(&hdr, 44),
                 kernel_size,
                 read_u32_le(&hdr, 16),
             )
-        } else {
-            (header_version, second_or_page, os_version_raw, kernel_size, ramdisk_size)
         };
         ImageKind::AndroidBoot {
             header_version: hdr_ver,
@@ -188,7 +183,8 @@ mod tests {
         let mut buf = vec![0u8; 256];
         buf[0..8].copy_from_slice(b"ANDROID!");
         buf[8..12].copy_from_slice(&0u32.to_le_bytes());
-        buf[16..20].copy_from_slice(&58_617_804u32.to_le_bytes());
+        buf[12..16].copy_from_slice(&58_617_804u32.to_le_bytes());
+        buf[16..20].copy_from_slice(&0xc75d27fcu32.to_le_bytes());
         buf[40..44].copy_from_slice(&4u32.to_le_bytes());
 
         let path = std::env::temp_dir().join("droidforge_test_recovery.img");
